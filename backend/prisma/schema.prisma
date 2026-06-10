@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  password       String
+  role           String    // 'OWNER' or 'WORKER'
+  farmId         String?   
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  
+  resetCode          String?
+  resetCodeExpires   DateTime?
+  resetCodeSentAt    DateTime?
+  resetCodeCount     Int       @default(0)
+
+  farmsOwned     Farm[]    @relation("FarmOwner")
+  farmWorker     Farm?     @relation("FarmWorkers", fields: [farmId], references: [id], onDelete: Cascade)
+  activities     Activity[] @relation("WorkerActivities")
+  reports        Report[]   @relation("WorkerReports")
+}
+
+model Farm {
+  id                  String    @id @default(uuid())
+  name                String
+  ownerId             String
+  owner               User      @relation("FarmOwner", fields: [ownerId], references: [id])
+  workers             User[]    @relation("FarmWorkers")
+  plan                String    @default("Cultivo") // Cultivo, Cafetal, Productor
+  payRatePerHour      Float?    @default(0)
+  payRatePerKg        Float?    @default(0)     // Recolección de café ($/kg)
+  paymentFrequency    String?   @default("quincenal")
+
+  // Precios por tipo de actividad ($/hora)
+  priceRiego              Float?  @default(0)
+  priceFertilizacion      Float?  @default(0)
+  priceFumigacion         Float?  @default(0)
+  pricePoda               Float?  @default(0)
+  priceMantenimiento      Float?  @default(0)
+  priceChapeo             Float?  @default(0)
+  priceControlBroca       Float?  @default(0)
+  priceControlRoya        Float?  @default(0)
+  priceManejoSombra       Float?  @default(0)
+  priceSiembra            Float?  @default(0)
+  priceBeneficioHumedo    Float?  @default(0)
+  priceSecado             Float?  @default(0)
+  priceAbonada            Float?  @default(0)
+
+  // Alert Thresholds
+  minTemp             Float?    @default(15.0)
+  maxTemp             Float?    @default(30.0)
+  minHum              Float?    @default(40.0)
+  maxHum              Float?    @default(80.0)
+
+  createdAt           DateTime  @default(now())
+
+  invitationCodes     InvitationCode[]
+  environmentalData   EnvironmentalData[]
+  alerts              Alert[]
+  activities          Activity[]
+  recommendations     Recommendation[]
+  reports             Report[]
+  sensors             Sensor[]
+}
+
+model Sensor {
+  id          String   @id @default(uuid())
+  name        String
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  environmentalData EnvironmentalData[]
+}
+
+model InvitationCode {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  status      String   @default("Activo") // Activo, Utilizado, Expirado
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime?
+}
+
+model EnvironmentalData {
+  id             String   @id @default(uuid())
+  farmId         String
+  farm           Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  sensorId       String?
+  sensor         Sensor?  @relation(fields: [sensorId], references: [id])
+  temperature    Float
+  humidity       Float
+  precipitation  Float?
+  timestamp      DateTime @default(now())
+
+  @@index([farmId])
+  @@index([timestamp])
+}
+
+model Alert {
+  id          String   @id @default(uuid())
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  type        String   // Temperatura, Humedad
+  value       Float
+  message     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Activity {
+  id               String   @id @default(uuid())
+  farmId           String
+  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  workerId         String
+  worker           User     @relation("WorkerActivities", fields: [workerId], references: [id], onDelete: Cascade)
+  type             String
+  description      String?
+  date             DateTime // Fecha de inicio
+  endDate          DateTime? // Fecha final (específica o la de completación)
+  isUntilCompletion Boolean  @default(false) // Indica si es "Hasta finalizar tarea"
+  startTime        String?
+  durationHours    Float?
+  hoursPerDay      Float?
+  amountCollectedKg Float?
+  isCompleted      Boolean  @default(false)
+  calculatedValue  Float?   @default(0)
+  paymentStatus    String?  @default("pendiente")
+  paidAt           DateTime?
+  createdAt        DateTime @default(now())
+  dailyCoffeeRecords DailyCoffeeRecord[]
+}
+
+model DailyCoffeeRecord {
+  id                 String   @id @default(uuid())
+  activityId         String
+  activity           Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  date               DateTime
+  amountCollectedKg  Float
+  createdAt          DateTime @default(now())
+}
+
+
+model Recommendation {
+  id          String   @id @default(uuid())
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  conditions  String   
+  text        String
+  createdAt   DateTime @default(now())
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  workerId    String
+  worker      User     @relation("WorkerReports", fields: [workerId], references: [id], onDelete: Cascade)
+  message     String
+  createdAt   DateTime @default(now())
+}
