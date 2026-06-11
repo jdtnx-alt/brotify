@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Users, Trash2, ClipboardList, X, Check } from 'lucide-react';
+import { Users, Trash2, ClipboardList, Info } from 'lucide-react';
 import axios from 'axios';
+
+const PLAN_LIMITS = { Cultivo: 2, Cafetal: 15, Productor: Infinity };
 
 export default function WorkersPanel() {
   const [workers, setWorkers] = useState([]);
   const [reports, setReports] = useState([]);
+  const [farm, setFarm] = useState(null);
   const [tab, setTab] = useState('workers'); // 'workers' | 'reports'
 
   const token = localStorage.getItem('token');
@@ -14,6 +17,13 @@ export default function WorkersPanel() {
     try {
       const res = await axios.get('/api/farm/workers', { headers });
       setWorkers(res.data);
+    } catch (e) { console.error(e); }
+  };
+
+  const fetchFarm = async () => {
+    try {
+      const res = await axios.get('/api/farm', { headers });
+      setFarm(res.data);
     } catch (e) { console.error(e); }
   };
 
@@ -27,6 +37,7 @@ export default function WorkersPanel() {
   useEffect(() => {
     fetchWorkers();
     fetchReports();
+    fetchFarm();
   }, []);
 
   const removeWorker = async (id) => {
@@ -67,7 +78,42 @@ export default function WorkersPanel() {
       </div>
 
       {tab === 'workers' && (
-        <div className="card">
+        <div>
+          {/* Indicador de uso del plan */}
+          {farm && (() => {
+            const limit = PLAN_LIMITS[farm.plan];
+            const pct = limit === Infinity ? 0 : Math.min(100, (workers.length / limit) * 100);
+            const isNearLimit = limit !== Infinity && workers.length >= limit - 1;
+            const isAtLimit = limit !== Infinity && workers.length >= limit;
+            return (
+              <div style={{ background: 'var(--surface)', border: `1px solid ${isAtLimit ? 'rgba(239,68,68,0.4)' : isNearLimit ? 'rgba(245,158,11,0.4)' : 'var(--border)'}`, borderRadius: 'var(--radius-md)', padding: '0.85rem 1.25rem', marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: '600', color: 'var(--text-muted)' }}>
+                    Trabajadores vinculados
+                  </span>
+                  <span style={{ fontSize: '0.9rem', fontWeight: '700', color: isAtLimit ? '#ef4444' : isNearLimit ? '#f59e0b' : 'var(--text-main)' }}>
+                    {workers.length} / {limit === Infinity ? '∞' : limit}
+                  </span>
+                </div>
+                {limit !== Infinity && (
+                  <div style={{ height: '6px', borderRadius: '999px', background: 'var(--border)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${pct}%`, borderRadius: '999px', background: isAtLimit ? '#ef4444' : isNearLimit ? '#f59e0b' : 'var(--primary)', transition: 'width 0.4s ease' }} />
+                  </div>
+                )}
+                {isAtLimit && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', color: '#ef4444' }}>
+                    <Info size={13} /> Límite alcanzado para el plan <strong>{farm.plan}</strong>. Mejora tu plan para agregar más trabajadores.
+                  </div>
+                )}
+                {isNearLimit && !isAtLimit && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', color: '#f59e0b' }}>
+                    <Info size={13} /> Estás cerca del límite del plan <strong>{farm.plan}</strong>.
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+          <div className="card">
           {workers.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
               <Users size={48} style={{ opacity: 0.2, marginBottom: '1rem' }} />
@@ -99,6 +145,8 @@ export default function WorkersPanel() {
           )}
         </div>
       )}
+
+
 
       {tab === 'reports' && (
         <div className="card">

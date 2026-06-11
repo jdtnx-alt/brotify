@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Bell, Filter, CheckCheck, Check } from 'lucide-react';
+import { Bell, Filter, CheckCheck, Check, AlertTriangle, AlertCircle, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
 
 const ALERT_TYPES = ['Todos', 'Temperatura', 'Humedad', 'Precipitación'];
@@ -84,7 +84,23 @@ export default function Alerts() {
     }[key] || { bg: 'rgba(100,100,100,0.1)', color: 'var(--text-muted)', border: 'var(--border)' };
   };
 
+  const severityBadge = (severity) => {
+    if (severity === 'critical') {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '0.7rem', fontWeight: '700', padding: '2px 8px', borderRadius: '999px', background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', marginLeft: '0.5rem' }}>
+          <AlertTriangle size={11} /> CRÍTICA
+        </span>
+      );
+    }
+    return (
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '0.7rem', fontWeight: '700', padding: '2px 8px', borderRadius: '999px', background: 'rgba(245,158,11,0.12)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)', marginLeft: '0.5rem' }}>
+        <AlertCircle size={11} /> AVISO
+      </span>
+    );
+  };
+
   return (
+
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <h2 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -128,13 +144,21 @@ export default function Alerts() {
               return (
                 <div key={alert.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '1rem 1.25rem', background: alert.isRead ? 'transparent' : style.bg, border: `1px solid ${alert.isRead ? 'var(--border)' : style.border}`, borderRadius: 'var(--radius-md)', opacity: alert.isRead ? 0.6 : 1, transition: 'all 0.2s' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
-                      {!alert.isRead && <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: style.color, flexShrink: 0 }} />}
-                      <span style={{ fontWeight: '700', fontSize: '0.875rem', color: style.color }}>{alert.type}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
+                      {!alert.isRead && <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: alert.severity === 'critical' ? '#ef4444' : style.color, flexShrink: 0 }} />}
+                      <span style={{ fontWeight: '700', fontSize: '0.875rem', color: alert.severity === 'critical' ? '#ef4444' : style.color }}>{alert.type}</span>
+                      {severityBadge(alert.severity)}
                       <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>— Valor: {alert.value}</span>
                     </div>
                     <p style={{ color: 'var(--text-main)', fontSize: '0.9rem', margin: '0 0 0.25rem 0' }}>{alert.message}</p>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{new Date(alert.createdAt).toLocaleString()}</span>
+                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{new Date(alert.createdAt).toLocaleString()}</span>
+                      {alert.resolvedAt && (
+                        <span style={{ fontSize: '0.72rem', color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                          <CheckCircle2 size={12} /> Resuelta: {new Date(alert.resolvedAt).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {/* Acción Leída */}
                   {!alert.isRead && (

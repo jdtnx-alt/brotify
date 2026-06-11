@@ -1,14 +1,44 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { body } = require('express-validator');
 const { PrismaClient } = require('@prisma/client');
 const { authenticate, isOwner, isWorker } = require('../middleware/auth');
 const { sendResetCodeEmail } = require('../utils/email');
+const { validate } = require('../middleware/validate');
 const prisma = new PrismaClient();
 const router = express.Router();
 
+// ── Reglas de validación reutilizables ──────────────────────────────────────
+const emailRule = body('email')
+  .trim()
+  .isEmail().withMessage('Debes proporcionar un correo electrónico válido.')
+  .normalizeEmail();
+
+const passwordRule = (field = 'password') =>
+  body(field)
+    .isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres.')
+    .isLength({ max: 128 }).withMessage('La contraseña no puede superar los 128 caracteres.');
+
+const nameRule = body('name')
+  .trim()
+  .notEmpty().withMessage('El nombre es requerido.')
+  .isLength({ max: 100 }).withMessage('El nombre no puede superar los 100 caracteres.');
+
+const farmNameRule = body('farmName')
+  .trim()
+  .notEmpty().withMessage('El nombre de la finca es requerido.')
+  .isLength({ max: 100 }).withMessage('El nombre de la finca no puede superar los 100 caracteres.');
+// ─────────────────────────────────────────────────────────────────────────────
+
 // Register Owner
-router.post('/register/owner', async (req, res) => {
+router.post('/register/owner', [
+  nameRule,
+  emailRule,
+  passwordRule('password'),
+  farmNameRule,
+  validate
+], async (req, res) => {
   const { name, email, password, farmName } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -59,7 +89,13 @@ router.post('/register/owner', async (req, res) => {
 });
 
 // Register Worker via Invitation Code
-router.post('/register/worker', async (req, res) => {
+router.post('/register/worker', [
+  nameRule,
+  emailRule,
+  passwordRule('password'),
+  body('code').trim().notEmpty().withMessage('El código de invitación es requerido.'),
+  validate
+], async (req, res) => {
   const { name, email, password, code } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { email } });
@@ -123,7 +159,11 @@ router.post('/register/worker', async (req, res) => {
 });
 
 // Login
-router.post('/login', async (req, res) => {
+router.post('/login', [
+  emailRule,
+  body('password').notEmpty().withMessage('La contraseña es requerida.'),
+  validate
+], async (req, res) => {
   const { email, password } = req.body;
   try {
     const user = await prisma.user.findUnique({ where: { email } });

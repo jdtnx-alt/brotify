@@ -76,6 +76,8 @@ model Sensor {
   name        String
   farmId      String
   farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  deviceToken String   @unique @default(uuid())  // Token de autenticación del dispositivo IoT
+  isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   environmentalData EnvironmentalData[]
 }
@@ -112,7 +114,9 @@ model Alert {
   type        String   // Temperatura, Humedad
   value       Float
   message     String
+  severity    String   @default("warning") // warning, critical
   isRead      Boolean  @default(false)
+  resolvedAt  DateTime? // Cuándo volvió a la normalidad
   createdAt   DateTime @default(now())
 }
 

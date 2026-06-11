@@ -6,6 +6,57 @@ const { authenticate, isOwner } = require('../middleware/auth');
 const prisma = new PrismaClient();
 const router = express.Router();
 
+// ── Caché en memoria para recomendaciones ───────────────────────────────────
+// { farmId: { text, conditions, timestamp } }
+const aiCache = new Map();
+const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutos
+
+function getCachedRecommendation(farmId, newAvg) {
+  const cached = aiCache.get(farmId);
+  if (!cached) return null;
+
+  const age = Date.now() - cached.timestamp;
+  if (age > CACHE_TTL_MS) {
+    aiCache.delete(farmId);
+    return null;
+  }
+
+  // Si los valores climáticos no cambiaron más de 5%, usar caché
+  const tempDiff = Math.abs(newAvg.temp - cached.conditions.temp) / Math.max(cached.conditions.temp, 1);
+  const humDiff = Math.abs(newAvg.hum - cached.conditions.hum) / Math.max(cached.conditions.hum, 1);
+  const precDiff = Math.abs(newAvg.prec - cached.conditions.prec) / Math.max(cached.conditions.prec, 0.1);
+
+  if (tempDiff < 0.05 && humDiff < 0.05 && precDiff < 0.1) {
+    return cached.text;
+  }
+  return null;
+}
+
+/**
+ * Respuestas predefinidas para escenarios extremos que no consumen la API de Gemini.
+ * Ahorra créditos de API para casos obvios.
+ */
+function getPresetResponse(avg) {
+  const temp = parseFloat(avg.temp);
+  const hum = parseFloat(avg.hum);
+  const prec = parseFloat(avg.prec);
+
+  if (temp > 34) {
+    return '🌡️ Temperatura extremadamente alta detectada (>34°C). Es urgente aplicar riego inmediato para evitar estrés hídrico severo en el cultivo de café. Considera instalar sombrío temporal y regar en las horas más frescas (antes de las 8am o después de las 5pm).';
+  }
+  if (temp < 10) {
+    return '❄️ Temperatura muy baja detectada (<10°C). El café es susceptible a heladas; protege las plantas jóvenes con cobertura vegetal o plástico. Evita aplicar agroquímicos en estas condiciones y espera a que la temperatura supere los 15°C.';
+  }
+  if (hum > 95) {
+    return '💧 Humedad extremadamente alta (>95%). Condiciones ideales para el desarrollo de enfermedades fúngicas como la roya y el ojo de gallo. Aplica fungicidas preventivos de base cúprica y mejora la ventilación del cafetal podando ramas internas.';
+  }
+  if (prec > 50) {
+    return '🌧️ Lluvia intensa acumulada (>50mm en 24h). Suspende cualquier aplicación de agroquímicos pues serán lavados. Verifica el drenaje de los surcos para evitar encharcamiento y posible pudrición de raíces.';
+  }
+  return null;
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 // RF04/RF11: Recomendación IA con datos reales del farm
 router.post('/recommendation', authenticate, isOwner, async (req, res) => {
   const { farmId } = req.body;
@@ -54,12 +105,38 @@ router.post('/recommendation', authenticate, isOwner, async (req, res) => {
       return res.status(400).json({ error: 'No hay datos IoT recientes (últimas 24h) para analizar.' });
     }
 
-    // Promedio de temperatura y humedad, pero SUMA de precipitación (lluvia acumulada en 24h)
+    // Promedio de temperatura y humedad, SUMA de precipitación (lluvia acumulada en 24h)
     const avg = {
       temp: (recentData.reduce((s, d) => s + d.temperature, 0) / recentData.length).toFixed(2),
       hum: (recentData.reduce((s, d) => s + d.humidity, 0) / recentData.length).toFixed(2),
-      prec: (recentData.reduce((s, d) => s + (d.precipitation || 0), 0)).toFixed(2), // Total lluvia 24h
+      prec: (recentData.reduce((s, d) => s + (d.precipitation || 0), 0)).toFixed(2),
     };
+
+    // ── Verificar respuesta predefinida (sin costo de API) ──────────────────
+    const presetText = getPresetResponse(avg);
+    if (presetText) {
+      const recommendation = await prisma.recommendation.create({
+        data: { farmId, conditions: JSON.stringify(avg), text: presetText }
+      });
+      aiCache.set(farmId, { text: presetText, conditions: avg, timestamp: Date.now() });
+      return res.json({ recommendation, fromCache: false, fromPreset: true });
+    }
+
+    // ── Verificar caché (sin costo de API) ──────────────────────────────────
+    const cached = getCachedRecommendation(farmId, avg);
+    if (cached) {
+      console.log(`[AI Cache HIT] farmId=${farmId}`);
+      // Devolver la última recomendación de la DB para mantener la estructura completa
+      const lastRec = await prisma.recommendation.findFirst({
+        where: { farmId },
+        orderBy: { createdAt: 'desc' }
+      });
+      return res.json({
+        recommendation: lastRec || { text: cached, farmId, conditions: JSON.stringify(avg) },
+        fromCache: true
+      });
+    }
+    // ────────────────────────────────────────────────────────────────────────
 
     // Obtener actividades de los últimos 3 días
     const threeDaysAgo = new Date();
@@ -77,7 +154,7 @@ router.post('/recommendation', authenticate, isOwner, async (req, res) => {
       activitiesContext = '\nNo se han registrado actividades en los últimos 3 días.';
     }
 
-    // 3. Obtener la última recomendación generada por la IA
+    // Obtener la última recomendación generada por la IA
     const lastRec = await prisma.recommendation.findFirst({
       where: { farmId },
       orderBy: { createdAt: 'desc' }
@@ -88,24 +165,21 @@ router.post('/recommendation', authenticate, isOwner, async (req, res) => {
       historyContext = `\nTu última recomendación fue: "${lastRec.text}". Evalúa si las nuevas condiciones (especialmente la lluvia o las tareas) requieren cambiar el consejo. No repitas la misma recomendación si el contexto cambió.`;
     }
 
-    const prompt = `Eres un experto agrónomo en café colombiano. Basado en estos datos reales de las últimas 24h en una finca en Huila:
-Temperatura promedio: ${avg.temp}°C, Humedad promedio: ${avg.hum}%, Lluvia acumulada 24h: ${avg.prec}mm.${activitiesContext}${historyContext}
-Da una recomendación agronómica concreta y práctica en 2-3 oraciones. Habla directamente al agricultor.`;
+    const prompt = `Eres un experto agrónomo en café colombiano. Basado en estos datos reales de las últimas 24h en una finca en Huila:\nTemperatura promedio: ${avg.temp}°C, Humedad promedio: ${avg.hum}%, Lluvia acumulada 24h: ${avg.prec}mm.${activitiesContext}${historyContext}\nDa una recomendación agronómica concreta y práctica en 2-3 oraciones. Habla directamente al agricultor.`;
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
     const result = await model.generateContent(prompt);
     const text = result.response.text();
 
+    // Guardar en DB y en caché
     const recommendation = await prisma.recommendation.create({
-      data: {
-        farmId,
-        conditions: JSON.stringify(avg),
-        text
-      }
+      data: { farmId, conditions: JSON.stringify(avg), text }
     });
+    aiCache.set(farmId, { text, conditions: avg, timestamp: Date.now() });
+    console.log(`[AI Cache SET] farmId=${farmId}`);
 
-    res.json({ recommendation });
+    res.json({ recommendation, fromCache: false });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Error al generar recomendación. Verifica tu GEMINI_API_KEY.' });
@@ -124,9 +198,7 @@ router.post('/simulate', authenticate, isOwner, async (req, res) => {
       });
     }
 
-    const prompt = `Eres un experto agrónomo en café colombiano. Simula un escenario climático con estos datos hipotéticos:
-Temperatura: ${temperature}°C, Humedad: ${humidity}%, Precipitación: ${precipitation}mm.
-¿Qué pasaría con el cultivo de café? Da una predicción detallada en 3-4 oraciones sobre el impacto en la planta, posibles enfermedades, y qué acciones debería tomar el agricultor.`;
+    const prompt = `Eres un experto agrónomo en café colombiano. Simula un escenario climático con estos datos hipotéticos:\nTemperatura: ${temperature}°C, Humedad: ${humidity}%, Precipitación: ${precipitation}mm.\n¿Qué pasaría con el cultivo de café? Da una predicción detallada en 3-4 oraciones sobre el impacto en la planta, posibles enfermedades, y qué acciones debería tomar el agricultor.`;
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });

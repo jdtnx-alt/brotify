@@ -149,12 +149,20 @@ function stepState(state) {
 }
 
 async function getFarms() {
-  const farms = await prisma.farm.findMany();
+  // Incluir sensores con sus deviceTokens para autenticación
+  const farms = await prisma.farm.findMany({
+    include: { sensors: { where: { isActive: true } } }
+  });
   return farms;
 }
 
-async function sendData(farmId, climateData) {
-  const payload = { farmId, ...climateData };
+async function sendData(farmId, climateData, sensor = null) {
+  const payload = {
+    farmId,
+    ...climateData,
+    // Si hay un sensor registrado, incluir su ID y token para autenticación
+    ...(sensor ? { sensorId: sensor.id, deviceToken: sensor.deviceToken } : {})
+  };
 
   try {
     const res = await fetch(API_URL, {
@@ -209,7 +217,9 @@ async function main() {
         
       console.log(`  -> Finca ${farm.name || farm.id.substring(0, 4)}: 🌡 ${climateData.temperature}°C | 💧 ${climateData.humidity}% | ${rainStr}`);
       
-      await sendData(farm.id, climateData);
+      // Usar el primer sensor activo de la finca para autenticación, si existe
+      const activeSensor = farm.sensors && farm.sensors.length > 0 ? farm.sensors[0] : null;
+      await sendData(farm.id, climateData, activeSensor);
     }
   };
 

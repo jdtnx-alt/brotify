@@ -103,7 +103,7 @@ router.put('/config', authenticate, isOwner, async (req, res) => {
     res.json(farm);
   } catch (error) {
     console.error('Error in PUT /config:', error);
-    res.status(500).json({ error: 'Error al actualizar', details: error.message, stack: error.stack });
+    res.status(500).json({ error: 'Error al actualizar la configuración de la finca.' });
   }
 });
 
@@ -159,6 +159,7 @@ router.post('/sensors', authenticate, isOwner, async (req, res) => {
     const sensor = await prisma.sensor.create({
       data: { name, farmId: req.user.farmId }
     });
+    // Devolver el sensor con su deviceToken para que pueda configurarse en el dispositivo
     res.json(sensor);
   } catch (error) {
     res.status(500).json({ error: 'Error al registrar sensor' });
