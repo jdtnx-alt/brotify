@@ -1,4 +1,4 @@
-# 🌿 Brotify — Sistema de Gestión para Fincas Cafeteras
+# Brotify — Sistema de Gestión para Fincas Cafeteras
 
 <div align="center">
 
@@ -12,7 +12,7 @@
 
 ---
 
-## 📋 Descripción
+## Descripción
 
 Brotify es una aplicación web progresiva (PWA) diseñada para ayudar a los caficultores colombianos a gestionar sus fincas de manera inteligente. Combina monitoreo ambiental IoT (sensores ESP32), inteligencia artificial (Google Gemini) y gestión administrativa en una sola plataforma.
 
@@ -20,16 +20,16 @@ Brotify es una aplicación web progresiva (PWA) diseñada para ayudar a los cafi
 
 | Módulo | Descripción |
 |--------|-------------|
-| 🌡️ **Monitoreo IoT** | Recibe datos de temperatura, humedad y precipitación en tiempo real |
-| 🤖 **Agro IA** | Genera recomendaciones agronómicas basadas en condiciones climáticas reales |
-| 👥 **Gestión de Trabajadores** | Invitaciones por código, gestión de actividades y pagos |
-| 📊 **Dashboard** | Gráficas de tendencias, alertas y métricas de producción |
-| 💰 **Pagos** | Cálculo automático de pagos por hora o por kg de café recolectado |
-| 📱 **PWA** | Instalable como app móvil en Android e iOS |
+| **Monitoreo IoT** | Recibe datos de temperatura, humedad y precipitación en tiempo real |
+| **Agro IA** | Genera recomendaciones agronómicas basadas en condiciones climáticas reales |
+| **Gestión de Trabajadores** | Invitaciones por código, gestión de actividades y pagos |
+| **Dashboard** | Gráficas de tendencias, alertas y métricas de producción |
+| **Pagos** | Cálculo automático de pagos por hora o por kg de café recolectado |
+| **PWA** | Instalable como app móvil en Android e iOS |
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## Arquitectura del Sistema
 
 ```
 brotify/
@@ -63,7 +63,7 @@ brotify/
 
 ---
 
-## ⚙️ Requisitos del Sistema
+## Requisitos del Sistema
 
 - **Node.js** v18 o superior
 - **npm** v8 o superior
@@ -71,7 +71,7 @@ brotify/
 
 ---
 
-## 🚀 Instalación y Configuración
+## Instalación y Configuración
 
 ### 1. Clonar el repositorio
 
@@ -90,7 +90,7 @@ npm install
 
 # Configurar variables de entorno
 cp .env.example .env
-# ↑ Edita el archivo .env con tus valores reales
+# Edita el archivo .env con tus valores reales
 ```
 
 **Variables de entorno requeridas** (ver [.env.example](./backend/.env.example)):
@@ -104,7 +104,7 @@ cp .env.example .env
 | `EMAIL_USER` | Correo Gmail para enviar códigos | Para email |
 | `EMAIL_PASS` | Contraseña de aplicación Gmail | Para email |
 
-> **💡 Obtener GEMINI_API_KEY gratis:** Ve a [aistudio.google.com](https://aistudio.google.com/app/apikey) → crear clave API
+> **Obtener GEMINI_API_KEY gratis:** Ve a [aistudio.google.com](https://aistudio.google.com/app/apikey) → crear clave API
 
 ```bash
 # Inicializar la base de datos
@@ -139,20 +139,20 @@ El simulador genera datos climáticos realistas para todas las fincas registrada
 
 ---
 
-## 🔐 Planes y Limitaciones
+## Planes y Limitaciones
 
 | Característica | Cultivo (Demo) | Cafetal | Productor |
-|----------------|---------------|---------|-----------|
+|----------------|----------------|---------|-----------|
 | Trabajadores | 2 | 15 | Ilimitado |
 | Sensores IoT | 3 | 10 | Ilimitado |
 | Recomendaciones IA/mes | 3 | Ilimitado | Ilimitado |
-| Simulación IA | ❌ | ✅ | ✅ |
-| Exportar CSV | ❌ | ✅ | ✅ |
-| Múltiples fincas | ❌ | ❌ | ✅ |
+| Simulación IA | No | Sí | Sí |
+| Exportar CSV | No | Sí | Sí |
+| Múltiples fincas | No | No | Sí |
 
 ---
 
-## 🧪 Pruebas
+## Pruebas
 
 ```bash
 cd backend
@@ -170,7 +170,7 @@ Los tests cubren:
 
 ---
 
-## 📡 API Endpoints Principales
+## API Endpoints Principales
 
 ### Autenticación
 | Método | Ruta | Descripción |
@@ -198,7 +198,7 @@ Los tests cubren:
 
 ---
 
-## 🔒 Seguridad
+## Seguridad
 
 - Contraseñas hasheadas con **bcrypt** (salt rounds: 10)
 - Autenticación por **JWT** (expira en 24h)
@@ -209,14 +209,14 @@ Los tests cubren:
 
 ---
 
-## 👥 Roles de Usuario
+## Roles de Usuario
 
 - **OWNER (Dueño):** Gestiona finca, trabajadores, sensores, actividades y pagos
 - **WORKER (Trabajador):** Ve sus actividades asignadas, registra recolecciones y reporta problemas
 
 ---
 
-## 📝 Notas para el Instructor
+## Notas para el Instructor
 
 Este proyecto es académico. Algunas funcionalidades están en modo simulado:
 
@@ -226,6 +226,6 @@ Este proyecto es académico. Algunas funcionalidades están en modo simulado:
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 Proyecto académico — Universidad / Institución Educativa. 2026.
