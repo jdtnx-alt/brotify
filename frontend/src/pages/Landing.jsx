@@ -233,7 +233,7 @@ export default function Landing() {
         <div className="hero-pattern"></div>
         <div className="hero-content">
           <div className="hero-text">
-            <div className="badge-agro"><Cpu size={16} /> <span>Plataforma de Software Inteligente</span></div>
+            <div className="badge-agro" style={{ color: '#10b981' }}><Cpu size={16} style={{ color: '#10b981' }} /> <span style={{ color: '#10b981' }}>Plataforma de Software Inteligente</span></div>
             <h1 className="hero-title" style={{ color: '#ffffff', background: 'none', WebkitTextFillColor: 'initial', fontSize: '3.5rem', lineHeight: '1.15', fontWeight: '800', marginBottom: '1.5rem' }}>
               El control total de tu <span style={{ color: 'var(--primary)' }}>producción cafetera</span> en la palma de tu mano.
             </h1>
@@ -518,21 +518,21 @@ export default function Landing() {
               <Download size={22} style={{ color: 'var(--primary)' }} />
               <h3 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: 'white' }}>Instalar Brotify</h3>
             </div>
-            <p style={{ fontSize: '0.9rem', lineHeight: '1.6', marginBottom: '1.5rem' }}>
-              Para instalar la aplicacion en tu dispositivo:
+            <p style={{ fontSize: '0.9rem', lineHeight: '1.6', marginBottom: '1.5rem', color: '#cbd5e1' }}>
+              Para instalar la aplicación en tu dispositivo:
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <span style={{ background: 'rgba(16,185,129,0.15)', color: 'var(--primary)', fontWeight: '700', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
-                <p style={{ margin: 0 }}><strong>Android Chrome/Edge:</strong> abre el menu de tres puntos y toca <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</p>
+                <p style={{ margin: 0, color: '#cbd5e1' }}><strong>Android Chrome/Edge:</strong> abre el menú de tres puntos y toca <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</p>
               </div>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <span style={{ background: 'rgba(16,185,129,0.15)', color: 'var(--primary)', fontWeight: '700', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
-                <p style={{ margin: 0 }}><strong>iPhone/iPad Safari:</strong> toca Compartir y selecciona <strong>Agregar a pantalla de inicio</strong>.</p>
+                <p style={{ margin: 0, color: '#cbd5e1' }}><strong>iPhone/iPad Safari:</strong> toca Compartir y selecciona <strong>Agregar a pantalla de inicio</strong>.</p>
               </div>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 <span style={{ background: 'rgba(16,185,129,0.15)', color: 'var(--primary)', fontWeight: '700', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
-                <p style={{ margin: 0 }}><strong>Importante:</strong> en celular la instalacion requiere abrir Brotify desde una URL segura HTTPS. Si estas usando una IP local con HTTP, el navegador no mostrara la opcion de instalar.</p>
+                <p style={{ margin: 0, color: '#94a3b8' }}><strong>Importante:</strong> en celular la instalación requiere abrir Brotify desde una URL segura HTTPS. Si estás usando una IP local con HTTP, el navegador no mostrará la opción de instalar.</p>
               </div>
             </div>
             <button onClick={() => setInstallModal(false)} className="btn btn-primary" style={{ width: '100%', marginTop: '2rem', padding: '0.75rem' }}>

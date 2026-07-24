@@ -45,11 +45,39 @@ app.use('/api/activities', require('./routes/activities'));
 app.use('/api/iot', iotRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/payment', require('./routes/payment'));
+app.use('/api/admin', require('./routes/admin'));
 
 // ── Middleware de errores (debe ir AL FINAL, después de las rutas) ────────────
 app.use(notFoundHandler);
 app.use(errorHandler);
 // ─────────────────────────────────────────────────────────────────────────────
+
+// Auto-seeding of global admin
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+const bcrypt = require('bcrypt');
+
+async function seedAdmin() {
+  try {
+    const adminEmail = 'admin@brotify.com';
+    const existing = await prisma.user.findUnique({ where: { email: adminEmail } });
+    if (!existing) {
+      const hashedPassword = await bcrypt.hash('admin-brotify-2026!', 10);
+      await prisma.user.create({
+        data: {
+          name: 'Administrador Global',
+          email: adminEmail,
+          password: hashedPassword,
+          role: 'ADMIN'
+        }
+      });
+      console.log('🤖 Admin seed: Administrador global creado con éxito (admin@brotify.com).');
+    }
+  } catch (error) {
+    console.error('❌ Error al sembrar el usuario Administrador:', error);
+  }
+}
+seedAdmin();
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {

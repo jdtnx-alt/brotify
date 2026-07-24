@@ -27,4 +27,11 @@ const isWorker = (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, isOwner, isWorker };
+const isAdmin = (req, res, next) => {
+  if (req.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Acceso denegado. Se requiere rol de Administrador.' });
+  }
+  next();
+};
+
+module.exports = { authenticate, isOwner, isWorker, isAdmin };

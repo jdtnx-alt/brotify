@@ -1,6 +1,7 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const { authenticate, isOwner } = require('../middleware/auth');
+const { generateHistoricalData } = require('../utils/seedHelper');
 const prisma = new PrismaClient();
 const router = express.Router();
 
@@ -56,6 +57,18 @@ router.post('/', authenticate, isOwner, async (req, res) => {
     const newFarm = await prisma.farm.create({
       data: { name, ownerId: req.user.id, plan: 'Productor' }
     });
+
+    // Seed initial historical data (24 hours)
+    await prisma.environmentalData.createMany({
+      data: generateHistoricalData(newFarm.id, 24)
+    });
+
+    // Update user's active farmId in the database
+    await prisma.user.update({
+      where: { id: req.user.id },
+      data: { farmId: newFarm.id }
+    });
+
     res.json(newFarm);
   } catch (error) {
     res.status(500).json({ error: 'Error al crear la finca' });

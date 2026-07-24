@@ -206,7 +206,11 @@ export default function Layout({ children, role }) {
     { name: 'Mis Pagos', path: '/app/worker/payments', icon: <Wallet size={20} /> },
   ];
 
-  const links = role === 'OWNER' ? ownerLinks : workerLinks;
+  const adminLinks = [
+    { name: 'Admin Consola', path: '/app/admin', icon: <LayoutDashboard size={20} /> }
+  ];
+
+  const links = role === 'ADMIN' ? adminLinks : (role === 'OWNER' ? ownerLinks : workerLinks);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -331,7 +335,7 @@ export default function Layout({ children, role }) {
                 }}
               >
                 <Zap size={14} fill={farmPlan === 'Cultivo' ? 'none' : 'currentColor'} /> 
-                Plan {farmPlan} {farmPlan === 'Cultivo' && ' (Demo)'}
+                <span className="header-plan-text">Plan {farmPlan} {farmPlan === 'Cultivo' && ' (Demo)'}</span>
               </button>
             )}
             {isOffline && (
@@ -634,24 +638,24 @@ export default function Layout({ children, role }) {
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.85rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} />
-                        <span>Hasta <strong>15 trabajadores</strong></span>
+                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Hasta <strong>15 trabajadores</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} />
-                        <span>Hasta <strong>10 sensores IoT</strong></span>
+                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Hasta <strong>10 sensores IoT</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} />
-                        <span>Registro de café <strong>Ilimitado</strong></span>
+                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Registro de café <strong>Ilimitado</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} />
-                        <span>Agro IA <strong>Ilimitado</strong> y simulación</span>
+                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Agro IA <strong>Ilimitado</strong> y simulación</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} />
-                        <span>Exportación de reportes a CSV</span>
+                        <CheckCircle2 size={15} style={{ color: 'var(--primary)' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Exportación de reportes a CSV</span>
                       </div>
                     </div>
                   </div>
@@ -706,24 +710,24 @@ export default function Layout({ children, role }) {
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.85rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} />
-                        <span>Trabajadores <strong>Ilimitados</strong></span>
+                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Trabajadores <strong>Ilimitados</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} />
-                        <span>Sensores IoT <strong>Ilimitados</strong></span>
+                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Sensores IoT <strong>Ilimitados</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} />
-                        <span>Administración de <strong>Múltiples Fincas</strong></span>
+                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Administración de <strong>Múltiples Fincas</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} />
-                        <span><strong>Asistente IA de Precios</strong></span>
+                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}><strong>Asistente IA de Precios</strong></span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} />
-                        <span>Monitoreo avanzado y alertas climáticas</span>
+                        <CheckCircle2 size={15} style={{ color: '#a78bfa' }} fill="none" />
+                        <span style={{ color: '#cbd5e1' }}>Monitoreo avanzado y alertas climáticas</span>
                       </div>
                     </div>
                   </div>

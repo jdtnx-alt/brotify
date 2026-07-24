@@ -225,61 +225,60 @@ export default function Dashboard() {
       </div>
 
       {/* Tarjetas semáforo + deuda */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="dashboard-stats-grid">
+        <div className="card dashboard-card">
+          <div className="dashboard-card-inner">
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: '500' }}>Temperatura</p>
-              <h3 style={{ fontSize: '2rem', fontWeight: '700', marginTop: '0.2rem' }}>{display(currentTemp, '°C')}</h3>
+              <p className="dashboard-card-title">Temperatura</p>
+              <h3 className="dashboard-card-value">{display(currentTemp, '°C')}</h3>
               <Semaphore value={currentTemp} min={farm?.minTemp} max={farm?.maxTemp} unit="°C" />
             </div>
-            <div style={{ padding: '0.6rem', background: 'rgba(245,158,11,0.12)', borderRadius: 'var(--radius-md)', color: '#f59e0b' }}>
+            <div className="dashboard-card-icon temp">
               <Thermometer size={22} />
             </div>
           </div>
         </div>
 
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card dashboard-card">
+          <div className="dashboard-card-inner">
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: '500' }}>Humedad</p>
-              <h3 style={{ fontSize: '2rem', fontWeight: '700', marginTop: '0.2rem' }}>{display(currentHum, '%')}</h3>
+              <p className="dashboard-card-title">Humedad</p>
+              <h3 className="dashboard-card-value">{display(currentHum, '%')}</h3>
               <Semaphore value={currentHum} min={farm?.minHum} max={farm?.maxHum} unit="%" />
             </div>
-            <div style={{ padding: '0.6rem', background: 'rgba(59,130,246,0.12)', borderRadius: 'var(--radius-md)', color: '#3b82f6' }}>
+            <div className="dashboard-card-icon hum">
               <Droplets size={22} />
             </div>
           </div>
         </div>
 
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card dashboard-card">
+          <div className="dashboard-card-inner">
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: '500' }}>Precipitación</p>
-              <h3 style={{ fontSize: '2rem', fontWeight: '700', marginTop: '0.2rem' }}>{display(currentPrec, ' mm')}</h3>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
+              <p className="dashboard-card-title">Precipitación</p>
+              <h3 className="dashboard-card-value">{display(currentPrec, ' mm')}</h3>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.3rem' }} className="dashboard-card-extra">
                 {currentPrec > 0 ? <><CloudRain size={13} style={{display: 'inline', marginRight: '4px', verticalAlign: 'middle'}}/> Lluvia activa</> : <><Sun size={13} style={{display: 'inline', marginRight: '4px', verticalAlign: 'middle'}}/> Sin lluvia</>}
               </div>
             </div>
-            <div style={{ padding: '0.6rem', background: 'rgba(16,185,129,0.12)', borderRadius: 'var(--radius-md)', color: 'var(--success)' }}>
+            <div className="dashboard-card-icon prec">
               <CloudRain size={22} />
             </div>
           </div>
         </div>
 
-        {/* Card deuda total pendiente RF66 */}
-        <div className="card" style={{ borderLeft: '3px solid #f59e0b' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card dashboard-card" style={{ borderLeft: '3px solid #f59e0b' }}>
+          <div className="dashboard-card-inner">
             <div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: '500' }}>Deuda con Trabajadores</p>
-              <h3 style={{ fontSize: '1.6rem', fontWeight: '700', marginTop: '0.2rem', color: totalDebt > 0 ? 'var(--warning)' : 'var(--success)' }}>
+              <p className="dashboard-card-title">Deuda Trabajadores</p>
+              <h3 className="dashboard-card-value" style={{ color: totalDebt > 0 ? 'var(--warning)' : 'var(--success)' }}>
                 ${totalDebt.toLocaleString('es-CO', { minimumFractionDigits: 0 })}
               </h3>
-              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                {totalDebt > 0 ? 'Pagos pendientes por liquidar' : 'Todo al día'}
+              <p className="dashboard-card-extra" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
+                {totalDebt > 0 ? 'Por liquidar' : 'Al día'}
               </p>
             </div>
-            <div style={{ padding: '0.6rem', background: 'rgba(245,158,11,0.12)', borderRadius: 'var(--radius-md)', color: '#f59e0b' }}>
+            <div className="dashboard-card-icon debt">
               <Wallet size={22} />
             </div>
           </div>
@@ -382,7 +381,7 @@ export default function Dashboard() {
         };
 
         return (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+          <div className="dashboard-charts-grid">
             {/* Gráfico de barras: café por trabajador */}
             <div className="card">
               <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: '0.35rem' }}>
@@ -425,7 +424,7 @@ export default function Dashboard() {
       })()}
 
       {/* Widget IA */}
-      <div className="card" style={{ background: 'linear-gradient(145deg, rgba(16,185,129,0.05), rgba(16,185,129,0.12))', border: '1px solid rgba(16,185,129,0.2)' }}>
+      <div className="card ai-recommendation-card" style={{ background: 'linear-gradient(145deg, rgba(16,185,129,0.05), rgba(16,185,129,0.12))', border: '1px solid rgba(16,185,129,0.2)' }}>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
           <Zap size={22} style={{ color: 'var(--primary)', marginTop: '0.2rem', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>

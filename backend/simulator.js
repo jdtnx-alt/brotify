@@ -189,37 +189,41 @@ async function main() {
   console.log('──────────────────────────────────────────────');
 
   const runCycle = async () => {
-    const farms = await getFarms();
-    
-    if (farms.length === 0) {
-      console.log(`[${new Date().toLocaleTimeString('es-CO')}] ⚠️ Sin fincas registradas.`);
-      return;
-    }
-
-    const timeStr = new Date().toLocaleTimeString('es-CO');
-    console.log(`[${timeStr}] 📊 Procesando ${farms.length} fincas de manera independiente...`);
-
-    for (const farm of farms) {
-      if (!farmStates.has(farm.id)) {
-        const s = initState();
-        // Agregar un ligero offset para que no inicien exactamente igual
-        s.temperature = parseFloat((s.temperature + (Math.random() * 2 - 1)).toFixed(1));
-        s.humidity = parseFloat((s.humidity + (Math.random() * 6 - 3)).toFixed(1));
-        farmStates.set(farm.id, s);
+    try {
+      const farms = await getFarms();
+      
+      if (farms.length === 0) {
+        console.log(`[${new Date().toLocaleTimeString('es-CO')}] ⚠️ Sin fincas registradas.`);
+        return;
       }
 
-      const state = farmStates.get(farm.id);
-      const climateData = stepState(state);
-      
-      const rainStr = climateData.precipitation > 0
-        ? `🌧  ${climateData.precipitation}mm`
-        : `☀️  Sin lluvia`;
+      const timeStr = new Date().toLocaleTimeString('es-CO');
+      console.log(`[${timeStr}] 📊 Procesando ${farms.length} fincas de manera independiente...`);
+
+      for (const farm of farms) {
+        if (!farmStates.has(farm.id)) {
+          const s = initState();
+          // Agregar un ligero offset para que no inicien exactamente igual
+          s.temperature = parseFloat((s.temperature + (Math.random() * 2 - 1)).toFixed(1));
+          s.humidity = parseFloat((s.humidity + (Math.random() * 6 - 3)).toFixed(1));
+          farmStates.set(farm.id, s);
+        }
+
+        const state = farmStates.get(farm.id);
+        const climateData = stepState(state);
         
-      console.log(`  -> Finca ${farm.name || farm.id.substring(0, 4)}: 🌡 ${climateData.temperature}°C | 💧 ${climateData.humidity}% | ${rainStr}`);
-      
-      // Usar el primer sensor activo de la finca para autenticación, si existe
-      const activeSensor = farm.sensors && farm.sensors.length > 0 ? farm.sensors[0] : null;
-      await sendData(farm.id, climateData, activeSensor);
+        const rainStr = climateData.precipitation > 0
+          ? `🌧  ${climateData.precipitation}mm`
+          : `☀️  Sin lluvia`;
+          
+        console.log(`  -> Finca ${farm.name || farm.id.substring(0, 4)}: 🌡 ${climateData.temperature}°C | 💧 ${climateData.humidity}% | ${rainStr}`);
+        
+        // Usar el primer sensor activo de la finca para autenticación, si existe
+        const activeSensor = farm.sensors && farm.sensors.length > 0 ? farm.sensors[0] : null;
+        await sendData(farm.id, climateData, activeSensor);
+      }
+    } catch (error) {
+      console.error(`[${new Date().toLocaleTimeString('es-CO')}] ❌ Error en ciclo de simulación:`, error.message);
     }
   };
 

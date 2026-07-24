@@ -144,6 +144,7 @@ export default function WorkersPanel() {
             </div>
           )}
         </div>
+      </div>
       )}
 
 

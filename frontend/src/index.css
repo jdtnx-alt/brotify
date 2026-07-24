@@ -4,14 +4,14 @@
   --primary: #10b981; /* Emerald 500 */
   --primary-hover: #059669; /* Emerald 600 */
   --secondary: #0d1b2a; /* Deep Navy */
-  --background: #f8fafc; /* Slate 50 */
-  --surface: #ffffff;
-  --text-main: #0f172a; /* Slate 900 */
-  --text-muted: #64748b; /* Slate 500 */
+  --background: #0f172a; /* Slate 900 */
+  --surface: #1e293b; /* Slate 800 */
+  --text-main: #f8fafc; /* Slate 50 */
+  --text-muted: #94a3b8; /* Slate 400 */
   --danger: #ef4444; /* Red 500 */
   --warning: #f59e0b; /* Amber 500 */
   --success: #10b981; /* Emerald 500 */
-  --border: #e2e8f0; /* Slate 200 */
+  --border: #334155; /* Slate 700 */
   
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -23,17 +23,6 @@
   
   --transition-fast: 0.15s ease-in-out;
   --transition-normal: 0.3s ease-in-out;
-}
-
-/* Dark Mode Variables */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f172a; /* Slate 900 */
-    --surface: #1e293b; /* Slate 800 */
-    --text-main: #f8fafc; /* Slate 50 */
-    --text-muted: #94a3b8; /* Slate 400 */
-    --border: #334155; /* Slate 700 */
-  }
 }
 
 * {
@@ -856,5 +845,172 @@ h1, h2, h3, h4, h5, h6 {
   .app-content .rbc-toolbar button {
     padding: 0.35rem 0.55rem;
     font-size: 0.78rem;
+  }
+}
+
+/* Dashboard stats and charts layouts (Desktop/default) */
+.dashboard-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-card-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.dashboard-card-title {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-card-value {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-top: 0.25rem;
+  line-height: 1.15;
+  color: var(--text-main);
+}
+
+.dashboard-card-icon {
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-card-icon.temp { background: rgba(245,158,11,0.12); color: #f59e0b; }
+.dashboard-card-icon.hum { background: rgba(59,130,246,0.12); color: #3b82f6; }
+.dashboard-card-icon.prec { background: rgba(16,185,129,0.12); color: var(--success); }
+.dashboard-card-icon.debt { background: rgba(245,158,11,0.12); color: #f59e0b; }
+
+.dashboard-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Tablet Overrides */
+@media (max-width: 1024px) {
+  .dashboard-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  
+  .dashboard-charts-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Mobile Overrides (Optimización Máxima) */
+@media (max-width: 480px) {
+  .header-plan-text {
+    display: none !important;
+  }
+
+  .dashboard-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.65rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .app-content .card.dashboard-card {
+    padding: 0.75rem !important;
+    border-radius: 0.75rem !important;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dashboard-card-inner {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .dashboard-card-title {
+    font-size: 0.68rem !important;
+    font-weight: 600;
+  }
+
+  .dashboard-card-value {
+    font-size: 1.35rem !important;
+    margin-top: 0.1rem !important;
+  }
+
+  /* Reducir el tamaño de los semáforos y alertas climáticas en móvil */
+  .dashboard-card-inner div[style*="font-size: 0.72rem"] {
+    font-size: 0.65rem !important;
+    margin-top: 0.15rem !important;
+  }
+  
+  .dashboard-card-inner svg[width="13"] {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  /* Colocar el icono en la esquina superior derecha absoluto y más pequeño */
+  .dashboard-card-icon {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    padding: 0.35rem !important;
+    border-radius: 6px;
+  }
+
+  .dashboard-card-icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* Optimizar las tarjetas de gráficos en móvil */
+  .dashboard-charts-grid .card {
+    padding: 0.85rem !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .dashboard-charts-grid h3 {
+    font-size: 0.9rem !important;
+  }
+
+  .dashboard-charts-grid p {
+    font-size: 0.72rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  /* Optimizar widget de recomendación IA en móvil */
+  .ai-recommendation-card {
+    padding: 0.85rem !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .ai-recommendation-card h3 {
+    font-size: 0.95rem !important;
+  }
+
+  .ai-recommendation-card p {
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .ai-recommendation-card button {
+    padding: 0.4rem 0.85rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* Header del Dashboard */
+  .app-content h2 {
+    font-size: 1.2rem !important;
+    font-weight: 700;
   }
 }

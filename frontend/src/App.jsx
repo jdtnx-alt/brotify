@@ -39,6 +39,9 @@ import WorkerDashboard from './pages/worker/Dashboard';
 import WorkerActivities from './pages/worker/Activities';
 import WorkerPayments from './pages/worker/Payments';
 
+// Rutas Admin
+import AdminDashboard from './pages/admin/Dashboard';
+
 function App() {
   const isCheckoutLogin = window.location.pathname === '/login'
     && new URLSearchParams(window.location.search).get('checkout') === 'true';
@@ -104,6 +107,9 @@ function App() {
         <Route path="/app/owner/ai" element={<Layout role="OWNER"><OwnerAISimulation /></Layout>} />
         <Route path="/app/owner/payments" element={<Layout role="OWNER"><OwnerPayments /></Layout>} />
         <Route path="/app/owner/config" element={<Layout role="OWNER"><OwnerConfig /></Layout>} />
+
+        {/* Rutas Admin */}
+        <Route path="/app/admin" element={<Layout role="ADMIN"><AdminDashboard /></Layout>} />
 
         {/* Rutas Trabajador */}
         <Route path="/app/worker" element={<Layout role="WORKER"><WorkerDashboard /></Layout>} />

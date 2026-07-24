@@ -121,7 +121,7 @@ export default function Login() {
           return;
          }
 
-        navigate(data.user.role === 'OWNER' ? '/app/owner' : '/app/worker');
+        navigate(data.user.role === 'ADMIN' ? '/app/admin' : (data.user.role === 'OWNER' ? '/app/owner' : '/app/worker'));
       } else {
         const endpoint = role === 'OWNER' ? '/api/auth/register/owner' : '/api/auth/register/worker';
         const payload = { ...formData, role };
@@ -141,7 +141,7 @@ export default function Login() {
           return;
          }
         
-        navigate(data.user.role === 'OWNER' ? '/app/owner' : '/app/worker');
+        navigate(data.user.role === 'ADMIN' ? '/app/admin' : (data.user.role === 'OWNER' ? '/app/owner' : '/app/worker'));
       }
     } catch (err) {
       setErrorMsg(err.message);

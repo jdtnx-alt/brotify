@@ -5,6 +5,7 @@ const { body } = require('express-validator');
 const { PrismaClient } = require('@prisma/client');
 const { authenticate, isOwner, isWorker } = require('../middleware/auth');
 const { sendResetCodeEmail } = require('../utils/email');
+const { generateHistoricalData } = require('../utils/seedHelper');
 const { validate } = require('../middleware/validate');
 const prisma = new PrismaClient();
 const router = express.Router();
@@ -60,6 +61,11 @@ router.post('/register/owner', [
       await tx.user.update({
         where: { id: user.id },
         data: { farmId: farm.id }
+      });
+
+      // Seed initial historical data (24 hours)
+      await tx.environmentalData.createMany({
+        data: generateHistoricalData(farm.id, 24)
       });
 
       return { user, farm };
@@ -207,7 +213,10 @@ router.post('/switch-farm/:id', authenticate, isOwner, async (req, res) => {
     });
     if (!farm) return res.status(403).json({ error: 'No tienes permisos sobre esta finca.' });
 
-    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { farmId: id }
+    });
 
     const token = jwt.sign(
       { id: user.id, role: user.role, farmId: id },
@@ -215,7 +224,7 @@ router.post('/switch-farm/:id', authenticate, isOwner, async (req, res) => {
       { expiresIn: '24h' }
     );
 
-    res.json({ token, user: { ...user, farmId: id } });
+    res.json({ token, user });
   } catch (error) {
     res.status(500).json({ error: 'Error al cambiar de finca.' });
   }
